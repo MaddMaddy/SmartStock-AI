@@ -10,9 +10,10 @@ from google.genai import types
 st.set_page_config(page_title="SmartStock AI", layout="wide")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+
 if not GEMINI_API_KEY:
     try:
-        GEMINI_API_KEY = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
+        GEMINI_API_KEY = str(st.secrets["GEMINI_API_KEY"]).strip()
     except Exception:
         GEMINI_API_KEY = ""
 
