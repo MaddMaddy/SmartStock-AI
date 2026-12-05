@@ -9,6 +9,52 @@ from google.genai import types
 
 st.set_page_config(page_title="SmartStock AI", layout="wide")
 
+st.markdown("""
+<style>
+.stApp {
+    background: #171614;
+    color: #F5F0E5;
+}
+
+[data-testid="stSidebar"] {
+    background: #100F0D;
+    border-right: 1px solid #B89545;
+}
+
+h1, h2, h3 {
+    color: #D4AF57 !important;
+}
+
+.stButton > button {
+    background: linear-gradient(135deg, #D4AF57, #B58B32);
+    color: #171614 !important;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea {
+    background: #24221E !important;
+    color: white !important;
+    border: 1px solid #8F7135 !important;
+    border-radius: 9px;
+}
+
+[data-testid="stMetric"] {
+    background: #24221E;
+    border: 1px solid #B89545;
+    border-radius: 14px;
+    padding: 18px;
+}
+
+[data-testid="stMetricValue"] {
+    color: #E2B957;
+}
+</style>
+""", unsafe_allow_html=True)
+
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 
 if not GEMINI_API_KEY:
