@@ -778,12 +778,13 @@ elif page == "AI Assistant":
         if chip_cols[i].button(label, use_container_width=True):
             triggered_prompt = q_text
 
-   for m in st.session_state.messages:
-    with st.chat_message(
-        m["role"],
-        avatar="✦" if m["role"] == "assistant" else None
-    ):
-        st.markdown(m["content"])
+   
+    for m in st.session_state.messages:
+        with st.chat_message(
+            m["role"],
+            avatar="✦" if m["role"] == "assistant" else None
+        ):
+            st.markdown(m["content"])
 
     user_input = st.chat_input("Message SmartStock AI... (e.g. 'Charger mein 20 units add karo')")
     prompt_to_run = user_input or triggered_prompt
@@ -793,8 +794,8 @@ elif page == "AI Assistant":
         with st.chat_message("user"):
             st.markdown(prompt_to_run)
 
-    with st.chat_message("assistant", avatar="✦"):
-    with st.spinner("Checking inventory..."):
+        with st.chat_message("assistant", avatar="✦"):
+            with st.spinner("Checking inventory..."):
                 reply = ask_gemini(prompt_to_run, st.session_state.messages[:-1])
             st.markdown(reply)
 
