@@ -41,7 +41,7 @@ st.markdown("""
     --border: rgba(212,175,87,0.25);
 }
 
-* {
+- {
     font-family: 'Poppins', sans-serif !important;
 }
 
@@ -942,7 +942,7 @@ def update_supplier_email_db(prod_name: str, new_email: str):
     c = get_conn()
     try:
         r = c.execute(
-            "SELECT id, supplier_email FROM products WHERE name = ?",
+            "SELECT id, supplier_email FROM products WHERE LOWER(name) = LOWER(?)",
             (clean_prod,),
         ).fetchone()
 
@@ -965,6 +965,8 @@ def update_supplier_email_db(prod_name: str, new_email: str):
         notices = sync_low_stock_alerts(clean_prod)
         extra = (" | " + " ; ".join(notices)) if notices else ""
         return True, f"{clean_prod} supplier email updated to {clean_email}.{extra}"
+    except Exception as e:
+        return False, f"Error: {e}"
     finally:
         c.close()
 
@@ -1328,8 +1330,14 @@ if st.query_params.get("goto") == "home":
 if "show_add_form" not in st.session_state:
     st.session_state.show_add_form = False
 
+if "show_edit_email_form" not in st.session_state:
+    st.session_state.show_edit_email_form = False
+
 if "add_form_reset_id" not in st.session_state:
     st.session_state.add_form_reset_id = 0
+
+if "products_feedback" not in st.session_state:
+    st.session_state.products_feedback = None
 
 if "messages" not in st.session_state:
 
@@ -1370,6 +1378,8 @@ with top_cols[0]:
         use_container_width=False,
     ):
         st.session_state.active_page = "Home"
+        st.session_state.show_add_form = False
+        st.session_state.show_edit_email_form = False
         st.rerun()
 
 for idx, item in enumerate(nav_items, start=1):
@@ -1390,6 +1400,9 @@ for idx, item in enumerate(nav_items, start=1):
         ):
 
             st.session_state.active_page = item
+            if item != "Products":
+                st.session_state.show_add_form = False
+                st.session_state.show_edit_email_form = False
             st.rerun()
 
 
@@ -1529,7 +1542,7 @@ elif page == "Dashboard":
 
 elif page == "Products":
 
-    head_l, head_r = st.columns([7, 3])
+    head_l, head_mid, head_r = st.columns([5.2, 2.4, 2.4])
 
     with head_l:
 
@@ -1543,17 +1556,44 @@ elif page == "Products":
             unsafe_allow_html=True,
         )
 
+    with head_mid:
+
+        if st.button(
+            "✎ Edit Supplier Email",
+            use_container_width=True,
+            key="toggle_edit_email_btn",
+        ):
+
+            st.session_state.show_edit_email_form = (
+                not st.session_state.show_edit_email_form
+            )
+            if st.session_state.show_edit_email_form:
+                st.session_state.show_add_form = False
+            st.rerun()
+
     with head_r:
 
         if st.button(
             "+ Add Product",
             type="primary",
             use_container_width=True,
+            key="toggle_add_product_btn",
         ):
 
             st.session_state.show_add_form = (
                 not st.session_state.show_add_form
             )
+            if st.session_state.show_add_form:
+                st.session_state.show_edit_email_form = False
+            st.rerun()
+
+    if st.session_state.products_feedback:
+        fb_type, fb_msg = st.session_state.products_feedback
+        if fb_type == "success":
+            st.success(fb_msg)
+        else:
+            st.error(fb_msg)
+        st.session_state.products_feedback = None
 
     df_products_now = get_products_df()
     low_now = (
@@ -1637,6 +1677,7 @@ elif page == "Products":
                 "Save Product",
                 type="primary",
                 use_container_width=True,
+                key=f"save_prod_btn_{rid}",
             ):
 
                 ok, msg = add_product_db(
@@ -1650,8 +1691,9 @@ elif page == "Products":
 
                 if ok:
 
-                    st.success(msg)
+                    st.session_state.products_feedback = ("success", msg)
                     st.session_state.add_form_reset_id += 1
+                    st.session_state.show_add_form = False
                     st.rerun()
 
                 else:
@@ -1661,12 +1703,13 @@ elif page == "Products":
             if b_exit.button(
                 "Exit",
                 use_container_width=True,
+                key=f"exit_prod_btn_{rid}",
             ):
 
                 st.session_state.show_add_form = False
                 st.rerun()
 
-    if not df_products_now.empty:
+    if st.session_state.show_edit_email_form and not df_products_now.empty:
         prod_names_ordered = (
             df_products_now.sort_values("id", ascending=True)["name"]
             .tolist()
@@ -1684,38 +1727,49 @@ elif page == "Products":
                 "Update the supplier email of any existing product manually."
             )
 
-            with st.form("edit_supplier_email_form"):
-                ec1, ec2, ec3 = st.columns([2.5, 3, 1.5])
+            ec1, ec2, ec3, ec4 = st.columns([2.3, 3.0, 1.35, 1.15])
 
-                sel_prod = ec1.selectbox(
-                    "Select Product",
-                    prod_names_ordered,
-                    key="edit_sup_prod",
+            sel_prod = ec1.selectbox(
+                "Select Product",
+                prod_names_ordered,
+                key="edit_sup_prod_select",
+            )
+
+            current_sup = str(email_map.get(sel_prod, "") or "")
+            new_sup_email = ec2.text_input(
+                "Supplier Email",
+                value=current_sup,
+                placeholder="Enter supplier email",
+                key=f"edit_sup_email_input_{sel_prod}",
+            )
+
+            ec3.write("")
+            ec3.write("")
+            if ec3.button(
+                "Update Email",
+                type="primary",
+                use_container_width=True,
+                key="submit_sup_email_btn",
+            ):
+                ok, msg = update_supplier_email_db(
+                    sel_prod, new_sup_email
                 )
+                if ok:
+                    st.session_state.products_feedback = ("success", msg)
+                    st.session_state.show_edit_email_form = False
+                    st.rerun()
+                else:
+                    st.error(msg)
 
-                current_sup = str(email_map.get(sel_prod, "") or "")
-                new_sup_email = ec2.text_input(
-                    "Supplier Email",
-                    value=current_sup,
-                    placeholder="Enter supplier email",
-                    key=f"edit_sup_email_{sel_prod}",
-                )
-
-                sub_sup = ec3.form_submit_button(
-                    "Update Email",
-                    type="primary",
-                    use_container_width=True,
-                )
-
-                if sub_sup:
-                    ok, msg = update_supplier_email_db(
-                        sel_prod, new_sup_email
-                    )
-                    if ok:
-                        st.success(msg)
-                        st.rerun()
-                    else:
-                        st.error(msg)
+            ec4.write("")
+            ec4.write("")
+            if ec4.button(
+                "Close",
+                use_container_width=True,
+                key="close_sup_email_btn",
+            ):
+                st.session_state.show_edit_email_form = False
+                st.rerun()
 
     st.write("")
 
@@ -1825,6 +1879,7 @@ elif page == "Stock Management":
 
                         if ok:
                             st.success(msg)
+                            st.rerun()
                         else:
                             st.error(msg)
 
@@ -1892,6 +1947,7 @@ elif page == "Stock Management":
 
                         if ok:
                             st.success(msg)
+                            st.rerun()
                         else:
                             st.error(msg)
 
