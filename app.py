@@ -79,25 +79,34 @@ p, label, span {
 
 /* Top navigation */
 
-.brand-link {
+a.brand-link,
+a.brand-link:link,
+a.brand-link:visited,
+a.brand-link:hover,
+a.brand-link:active {
     text-decoration: none !important;
-    display: inline-block;
+    display: block;
+    width: 100%;
     cursor: pointer;
 }
 
-.top-brand {
-    color: var(--gold);
+a.brand-link .top-brand,
+a.brand-link:visited .top-brand {
+    color: #D4AF57 !important;
     font-size: 25px;
     font-weight: 800;
     letter-spacing: 0.3px;
     padding-top: 5px;
+    line-height: 1.2;
 }
 
-.top-subtitle {
-    color: var(--muted);
+a.brand-link .top-subtitle,
+a.brand-link:visited .top-subtitle {
+    color: #AAA397 !important;
     font-size: 11px;
     letter-spacing: 2px;
     margin-top: -4px;
+    line-height: 1.4;
 }
 
 .stButton > button {
