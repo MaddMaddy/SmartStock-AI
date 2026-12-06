@@ -81,6 +81,14 @@ p, label, span {
 
 /* Top navigation */
 
+.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type {
+    align-items: center !important;
+}
+
+.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:not(:first-child) .stButton > button {
+    margin-top: 4px !important;
+}
+
 a.brand-link,
 a.brand-link:hover,
 a.brand-link:focus,
@@ -89,6 +97,7 @@ a.brand-link:active {
     text-decoration: none !important;
     display: inline-block;
     color: var(--gold) !important;
+    padding-top: 4px !important;
 }
 
 a.brand-link .top-brand,
@@ -97,13 +106,13 @@ a.brand-link:focus .top-brand,
 a.brand-link:visited .top-brand,
 .top-brand {
     color: #D4AF57 !important;
-    font-size: 25px !important;
+    font-size: 28px !important;
     font-weight: 800 !important;
     letter-spacing: 0.3px !important;
-    padding-top: 5px !important;
+    padding-top: 0px !important;
     cursor: pointer !important;
     user-select: none !important;
-    line-height: 1.2 !important;
+    line-height: 1.15 !important;
 }
 
 a.brand-link .top-subtitle,
@@ -112,12 +121,12 @@ a.brand-link:focus .top-subtitle,
 a.brand-link:visited .top-subtitle,
 .top-subtitle {
     color: #AAA397 !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     letter-spacing: 2px !important;
-    margin-top: 2px !important;
+    margin-top: 3px !important;
     cursor: pointer !important;
     user-select: none !important;
-    line-height: 1.25 !important;
+    line-height: 1.2 !important;
 }
 
 .stButton > button {
