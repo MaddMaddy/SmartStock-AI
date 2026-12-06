@@ -794,9 +794,11 @@ elif page == "AI Assistant":
     user_input = st.chat_input("Message SmartStock AI... (e.g. 'Charger mein 20 units add karo')")
     prompt_to_run = user_input or triggered_prompt
 
+    
     if prompt_to_run:
         st.session_state.messages.append({"role": "user", "content": prompt_to_run})
-       with st.chat_message("user", avatar="👤"):
+
+        with st.chat_message("user", avatar="👤"):
             st.markdown(prompt_to_run)
 
         with st.chat_message("assistant", avatar="✨"):
@@ -806,6 +808,7 @@ elif page == "AI Assistant":
 
         st.session_state.messages.append({"role": "assistant", "content": reply})
         st.rerun()
+
 
     if st.button("Clear Chat"):
         st.session_state.messages = [
