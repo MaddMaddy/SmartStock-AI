@@ -79,44 +79,25 @@ p, label, span {
 
 /* Top navigation */
 
+.brand-link {
+    text-decoration: none !important;
+    display: inline-block;
+    cursor: pointer;
+}
+
 .top-brand {
     color: var(--gold);
     font-size: 25px;
     font-weight: 800;
     letter-spacing: 0.3px;
-    line-height: 1.2;
+    padding-top: 5px;
 }
 
 .top-subtitle {
     color: var(--muted);
     font-size: 11px;
     letter-spacing: 2px;
-    margin-top: 2px;
-    line-height: 1.2;
-}
-
-/* Logo button styled cleanly as brand */
-.logo-btn-wrap .stButton > button {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 4px 6px !important;
-    text-align: left !important;
-    justify-content: flex-start !important;
-    height: auto !important;
-    min-height: 0 !important;
-    transform: none !important;
-}
-
-.logo-btn-wrap .stButton > button:hover {
-    background: rgba(212,175,87,0.08) !important;
-    border: none !important;
-    box-shadow: none !important;
-    transform: none !important;
-}
-
-.logo-btn-wrap .stButton > button:active {
-    transform: none !important;
+    margin-top: -4px;
 }
 
 .stButton > button {
@@ -1099,6 +1080,11 @@ def ask_gemini(msg, history=None):
 if "active_page" not in st.session_state:
     st.session_state.active_page = "Home"
 
+if st.query_params.get("goto") == "home":
+    st.session_state.active_page = "Home"
+    st.query_params.clear()
+    st.rerun()
+
 if "show_add_form" not in st.session_state:
     st.session_state.show_add_form = False
 
@@ -1138,15 +1124,10 @@ top_cols = st.columns([2.1, 1.15, 1.05, 1.8, 1.45, 1.05])
 
 with top_cols[0]:
 
-    st.markdown('<div class="logo-btn-wrap">', unsafe_allow_html=True)
-    if st.button(
-        "✦ SmartStock AI\nSMART INVENTORY SYSTEM",
-        key="nav_home_logo",
-        use_container_width=True,
-    ):
-        st.session_state.active_page = "Home"
-        st.rerun()
-    st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown(
+"""<a href="?goto=home" target="_self" class="brand-link"><div class="top-brand">✦ SmartStock AI</div><div class="top-subtitle">SMART INVENTORY SYSTEM</div></a>""",
+        unsafe_allow_html=True,
+    )
 
 for idx, item in enumerate(nav_items, start=1):
 
