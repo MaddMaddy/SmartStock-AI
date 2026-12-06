@@ -84,30 +84,40 @@ p, label, span {
 a.brand-link,
 a.brand-link:hover,
 a.brand-link:focus,
-a.brand-link:visited {
+a.brand-link:visited,
+a.brand-link:active {
     text-decoration: none !important;
     display: inline-block;
+    color: var(--gold) !important;
 }
 
+a.brand-link .top-brand,
+a.brand-link:hover .top-brand,
+a.brand-link:focus .top-brand,
+a.brand-link:visited .top-brand,
 .top-brand {
-    color: var(--gold);
-    font-size: 25px;
-    font-weight: 800;
-    letter-spacing: 0.3px;
-    padding-top: 5px;
-    cursor: pointer;
-    user-select: none;
-    line-height: 1.2;
+    color: #D4AF57 !important;
+    font-size: 25px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.3px !important;
+    padding-top: 5px !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    line-height: 1.2 !important;
 }
 
+a.brand-link .top-subtitle,
+a.brand-link:hover .top-subtitle,
+a.brand-link:focus .top-subtitle,
+a.brand-link:visited .top-subtitle,
 .top-subtitle {
-    color: var(--muted);
-    font-size: 11px;
-    letter-spacing: 2px;
-    margin-top: 2px;
-    cursor: pointer;
-    user-select: none;
-    line-height: 1.25;
+    color: #AAA397 !important;
+    font-size: 11px !important;
+    letter-spacing: 2px !important;
+    margin-top: 2px !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    line-height: 1.25 !important;
 }
 
 .stButton > button {
