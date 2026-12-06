@@ -1084,14 +1084,14 @@ if page == "Home":
                 SMART INVENTORY MANAGEMENT
             </div>
 
-            <div class="hero-title">
-                Welcome to SmartStock AI
-            </div>
+           <div class="hero-title">
+    Welcome to SmartStock AI
+</div>
 
-            <div class="hero-description">
-                Manage your inventory smarter, faster and easier.
-                Your complete inventory management solution.
-            </div>
+<div class="hero-description">
+    Manage your inventory smarter, faster and easier.
+    Your complete inventory management solution.
+</div>
         </div>
         """,
         unsafe_allow_html=True,
