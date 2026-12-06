@@ -456,22 +456,33 @@ for idx, item in enumerate(nav_items, start=1):
             st.session_state.active_page = item
             st.rerun()
 
+
 st.divider()
 page = st.session_state.active_page
 
 if page == "Dashboard":
-    st.markdown('<div class="brand-banner">SmartStock Dashboard</div>', unsafe_allow_html=True)
-        st.markdown(f'<div class="muted-sub">Manage your inventory easily | {datetime.now().strftime("%d %B %Y")}</div>', unsafe_allow_html=True)
-    
+    st.markdown(
+        '<div class="brand-banner">SmartStock Dashboard</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        f'<div class="muted-sub">Manage your inventory easily | {datetime.now().strftime("%d %B %Y")}</div>',
+        unsafe_allow_html=True
+    )
+
     tp, tu, iv, av, ac, ct = get_kpis()
+
     c1, c2, c3 = st.columns(3)
     c1.metric("Total Products", tp)
     c2.metric("Total Stock Units", tu)
     c3.metric("Inventory Value", f"Rs. {iv:,.1f}")
+
     c4, c5, c6 = st.columns(3)
     c4.metric("Available Products", av)
     c5.metric("Active Products", ac)
     c6.metric("Categories", ct)
+
 
 elif page == "Products":
     head_l, head_r = st.columns([7, 3])
