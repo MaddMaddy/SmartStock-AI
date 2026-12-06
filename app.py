@@ -86,6 +86,11 @@ h1, h2, h3 {
 [data-testid="stMetricValue"] {
     color: #E2B957;
 }
+[data-testid="stChatMessageAvatar"] {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
