@@ -40,7 +40,7 @@ st.markdown("""
     --border: rgba(212,175,87,0.25);
 }
 
-* {
+- {
     font-family: 'Poppins', sans-serif !important;
 }
 
@@ -1124,8 +1124,8 @@ top_cols = st.columns([2.1, 1.15, 1.05, 1.8, 1.45, 1.05])
 with top_cols[0]:
 
     st.markdown(
-"""<div class="top-brand">✦ SmartStock AI</div>
-<div class="top-subtitle">SMART INVENTORY SYSTEM</div>""",
+"""<div id="smartstock-logo-trigger" class="top-brand">✦ SmartStock AI</div>
+<div id="smartstock-sub-trigger" class="top-subtitle">SMART INVENTORY SYSTEM</div>""",
         unsafe_allow_html=True,
     )
 
@@ -1159,17 +1159,23 @@ components.html(
         doc.__smartstockLogoBound = true;
 
         doc.addEventListener("click", function(e) {
-            const el = e.target.closest(".top-brand, .top-subtitle");
+            const el = e.target.closest("#smartstock-logo-trigger, #smartstock-sub-trigger, .top-brand, .top-subtitle");
             if (!el) return;
             e.preventDefault();
             e.stopPropagation();
-            const base = win.location.href.split("?")[0];
-            win.location.href = base + "?goto=home";
+            try {
+                const url = new URL(win.location.href);
+                url.searchParams.set("goto", "home");
+                win.location.assign(url.toString());
+            } catch (err) {
+                const base = win.location.href.split("?")[0];
+                win.location.assign(base + "?goto=home");
+            }
         }, true);
     })();
     </script>
     """,
-    height=1,
+    height=0,
 )
 
 
