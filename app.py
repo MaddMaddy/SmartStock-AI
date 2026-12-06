@@ -527,23 +527,24 @@ if page == "Home":
         unsafe_allow_html=True
     )
 
+    
     col1, col2 = st.columns(2)
 
     with col1:
         st.markdown("""
-        <div style="background:#201E19;padding:24px;border-radius:14px;
-        border:1px solid #514329;min-height:145px;">
-            <h3 style="color:#D4AF57;">📦 Inventory Management</h3>
-            <p style="color:#D5D0C5;">Manage products, categories and stock details in one place.</p>
+        <div class="feature-card">
+            <div class="feature-icon">▦</div>
+            <h3>Inventory Management</h3>
+            <p>Manage products, categories and stock details in one place.</p>
         </div>
         """, unsafe_allow_html=True)
 
     with col2:
         st.markdown("""
-        <div style="background:#201E19;padding:24px;border-radius:14px;
-        border:1px solid #514329;min-height:145px;">
-            <h3 style="color:#D4AF57;">🤖 AI Assistant</h3>
-            <p style="color:#D5D0C5;">Ask questions and get intelligent inventory insights.</p>
+        <div class="feature-card">
+            <div class="feature-icon">✧</div>
+            <h3>AI Assistant</h3>
+            <p>Ask questions and get intelligent inventory insights.</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -551,19 +552,19 @@ if page == "Home":
 
     with col3:
         st.markdown("""
-        <div style="background:#201E19;padding:24px;border-radius:14px;
-        border:1px solid #514329;min-height:145px;">
-            <h3 style="color:#D4AF57;">🔔 Stock Alerts</h3>
-            <p style="color:#D5D0C5;">Keep track of low-stock products and avoid shortages.</p>
+        <div class="feature-card">
+            <div class="feature-icon">⌁</div>
+            <h3>Stock Alerts</h3>
+            <p>Keep track of low-stock products and avoid shortages.</p>
         </div>
         """, unsafe_allow_html=True)
 
     with col4:
         st.markdown("""
-        <div style="background:#201E19;padding:24px;border-radius:14px;
-        border:1px solid #514329;min-height:145px;">
-            <h3 style="color:#D4AF57;">📊 Reports & Analytics</h3>
-            <p style="color:#D5D0C5;">View inventory reports and understand your stock.</p>
+        <div class="feature-card">
+            <div class="feature-icon">◫</div>
+            <h3>Reports & Analytics</h3>
+            <p>View inventory reports and understand your stock.</p>
         </div>
         """, unsafe_allow_html=True)
 
