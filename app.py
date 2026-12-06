@@ -84,14 +84,39 @@ p, label, span {
     font-size: 25px;
     font-weight: 800;
     letter-spacing: 0.3px;
-    padding-top: 5px;
+    line-height: 1.2;
 }
 
 .top-subtitle {
     color: var(--muted);
     font-size: 11px;
     letter-spacing: 2px;
-    margin-top: -4px;
+    margin-top: 2px;
+    line-height: 1.2;
+}
+
+/* Logo button styled cleanly as brand */
+.logo-btn-wrap .stButton > button {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4px 6px !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    height: auto !important;
+    min-height: 0 !important;
+    transform: none !important;
+}
+
+.logo-btn-wrap .stButton > button:hover {
+    background: rgba(212,175,87,0.08) !important;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.logo-btn-wrap .stButton > button:active {
+    transform: none !important;
 }
 
 .stButton > button {
@@ -277,6 +302,56 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     background: #1C1B18;
     border-color: var(--border) !important;
     border-radius: 15px !important;
+}
+
+/* Custom Styled Tables for Products & Reports */
+
+.styled-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #1C1B18;
+    box-shadow: 0 6px 22px rgba(0,0,0,0.2);
+}
+
+table.smart-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+table.smart-table thead th {
+    background: linear-gradient(135deg, #352C1B, #241E14);
+    color: var(--gold-light) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 14px 16px;
+    border-bottom: 2px solid var(--gold);
+    white-space: nowrap;
+}
+
+table.smart-table tbody td {
+    color: var(--white) !important;
+    font-size: 13.5px !important;
+    font-weight: 400 !important;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(212,175,87,0.12);
+    white-space: nowrap;
+}
+
+table.smart-table tbody tr:nth-child(even) {
+    background: rgba(37, 35, 30, 0.55);
+}
+
+table.smart-table tbody tr:hover {
+    background: rgba(212, 175, 87, 0.10);
+}
+
+table.smart-table tbody tr:last-child td {
+    border-bottom: none;
 }
 
 /* Dataframes */
@@ -488,6 +563,30 @@ init_db()
 def is_low_stock(qty, min_lvl):
     return int(qty) < int(
         min_lvl if min_lvl is not None else DEFAULT_MIN_LEVEL
+    )
+
+
+def render_styled_table(df: pd.DataFrame):
+    if df is None or df.empty:
+        st.info("Koi record mojood nahi hai.")
+        return
+
+    headers_html = "".join(
+        f"<th>{str(col)}</th>" for col in df.columns
+    )
+
+    rows_html_list = []
+    for _, row in df.iterrows():
+        cells_html = "".join(
+            f"<td>{str(val)}</td>" for val in row
+        )
+        rows_html_list.append(f"<tr>{cells_html}</tr>")
+
+    body_html = "".join(rows_html_list)
+
+    st.markdown(
+        f"""<div class="styled-table-wrap"><table class="smart-table"><thead><tr>{headers_html}</tr></thead><tbody>{body_html}</tbody></table></div>""",
+        unsafe_allow_html=True,
     )
 
 
@@ -1003,6 +1102,9 @@ if "active_page" not in st.session_state:
 if "show_add_form" not in st.session_state:
     st.session_state.show_add_form = False
 
+if "add_form_reset_id" not in st.session_state:
+    st.session_state.add_form_reset_id = 0
+
 if "messages" not in st.session_state:
 
     st.session_state.messages = [
@@ -1036,11 +1138,15 @@ top_cols = st.columns([2.1, 1.15, 1.05, 1.8, 1.45, 1.05])
 
 with top_cols[0]:
 
-    st.markdown(
-"""<div class="top-brand">✦ SmartStock AI</div>
-<div class="top-subtitle">SMART INVENTORY SYSTEM</div>""",
-        unsafe_allow_html=True,
-    )
+    st.markdown('<div class="logo-btn-wrap">', unsafe_allow_html=True)
+    if st.button(
+        "✦ SmartStock AI\nSMART INVENTORY SYSTEM",
+        key="nav_home_logo",
+        use_container_width=True,
+    ):
+        st.session_state.active_page = "Home"
+        st.rerun()
+    st.markdown('</div>', unsafe_allow_html=True)
 
 for idx, item in enumerate(nav_items, start=1):
 
@@ -1227,6 +1333,8 @@ elif page == "Products":
 
     if st.session_state.show_add_form:
 
+        rid = st.session_state.add_form_reset_id
+
         with st.container(border=True):
 
             st.subheader("Add New Product")
@@ -1235,19 +1343,25 @@ elif page == "Products":
 
             p_name = f1.text_input(
                 "Product Name",
-                placeholder="e.g. USB Cable",
+                value="",
+                placeholder="Enter product name",
+                key=f"p_name_{rid}",
             )
 
             p_cat = f2.text_input(
                 "Category",
-                value="Accessories",
+                value="",
+                placeholder="Enter category",
+                key=f"p_cat_{rid}",
             )
 
             p_qty = f3.number_input(
                 "Quantity",
                 min_value=0,
-                value=10,
+                value=None,
+                placeholder="Enter quantity",
                 step=1,
+                key=f"p_qty_{rid}",
             )
 
             f4, f5, f6 = st.columns(3)
@@ -1255,20 +1369,26 @@ elif page == "Products":
             p_price = f4.number_input(
                 "Price (Rs.)",
                 min_value=0.0,
-                value=500.0,
+                value=None,
+                placeholder="Enter price",
                 step=10.0,
+                key=f"p_price_{rid}",
             )
 
             p_min = f5.number_input(
                 "Min Level",
                 min_value=1,
-                value=DEFAULT_MIN_LEVEL,
+                value=None,
+                placeholder="Enter min level",
                 step=1,
+                key=f"p_min_{rid}",
             )
 
             p_email = f6.text_input(
                 "Supplier Email",
-                value="orders@supplier.pk",
+                value="",
+                placeholder="Enter supplier email",
+                key=f"p_email_{rid}",
             )
 
             b_save, b_exit = st.columns(2)
@@ -1282,16 +1402,16 @@ elif page == "Products":
                 ok, msg = add_product_db(
                     p_name,
                     p_cat,
-                    p_qty,
-                    p_price,
-                    p_min,
+                    p_qty if p_qty is not None else 0,
+                    p_price if p_price is not None else 0.0,
+                    p_min if p_min is not None else DEFAULT_MIN_LEVEL,
                     p_email,
                 )
 
                 if ok:
 
                     st.success(msg)
-                    st.session_state.show_add_form = False
+                    st.session_state.add_form_reset_id += 1
                     st.rerun()
 
                 else:
@@ -1313,11 +1433,7 @@ elif page == "Products":
         unsafe_allow_html=True,
     )
 
-    st.dataframe(
-        get_products_df(),
-        use_container_width=True,
-        hide_index=True,
-    )
+    render_styled_table(get_products_df())
 
 
 # =========================================================
@@ -1659,11 +1775,7 @@ elif page == "Reports":
 
             st.rerun()
 
-    st.dataframe(
-        get_movements_df(),
-        use_container_width=True,
-        hide_index=True,
-    )
+    render_styled_table(get_movements_df())
 
     st.divider()
 
@@ -1692,11 +1804,7 @@ elif page == "Reports":
             "minimum level se kam hai."
         )
 
-        st.dataframe(
-            df_low,
-            use_container_width=True,
-            hide_index=True,
-        )
+        render_styled_table(df_low)
 
     st.divider()
 
