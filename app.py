@@ -87,6 +87,7 @@ p, label, span {
     letter-spacing: 0.3px;
     padding-top: 5px;
     cursor: pointer;
+    user-select: none;
 }
 
 .top-subtitle {
@@ -95,6 +96,7 @@ p, label, span {
     letter-spacing: 2px;
     margin-top: -4px;
     cursor: pointer;
+    user-select: none;
 }
 
 .stButton > button {
@@ -1151,21 +1153,23 @@ components.html(
     """
     <script>
     (function() {
-        const doc = window.parent.document;
+        const win = window.parent;
+        const doc = win.document;
         if (doc.__smartstockLogoBound) return;
         doc.__smartstockLogoBound = true;
 
         doc.addEventListener("click", function(e) {
-            const target = e.target.closest(".top-brand, .top-subtitle");
-            if (!target) return;
-            const url = new URL(window.parent.location.href);
-            url.searchParams.set("goto", "home");
-            window.parent.location.assign(url.toString());
+            const el = e.target.closest(".top-brand, .top-subtitle");
+            if (!el) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const base = win.location.href.split("?")[0];
+            win.location.href = base + "?goto=home";
         }, true);
     })();
     </script>
     """,
-    height=0,
+    height=1,
 )
 
 
