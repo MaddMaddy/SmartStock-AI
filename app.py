@@ -25,6 +25,21 @@ st.markdown("""
 .stButton > button:active {
     transform: scale(0.97);
 }
+/* Page Fade-in Animation */
+@keyframes pageFade {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.main .block-container {
+    animation: pageFade 0.6s ease-in-out;
+}
 .stApp {
     background: #171614;
     color: #F5F0E5;
