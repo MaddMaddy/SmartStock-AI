@@ -1075,9 +1075,8 @@ page = st.session_state.active_page
 # HOME PAGE
 # =========================================================
 
-if page == "Home":
 
-   if page == "Home":
+if page == "Home":
 
     st.markdown("""
         <div class="hero-section">
