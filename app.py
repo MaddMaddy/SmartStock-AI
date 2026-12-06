@@ -793,8 +793,8 @@ elif page == "AI Assistant":
         with st.chat_message("user"):
             st.markdown(prompt_to_run)
 
-        with st.chat_message("assistant"):
-            with st.spinner("Checking inventory..."):
+    with st.chat_message("assistant", avatar="✦"):
+    with st.spinner("Checking inventory..."):
                 reply = ask_gemini(prompt_to_run, st.session_state.messages[:-1])
             st.markdown(reply)
 
