@@ -4,7 +4,6 @@ from datetime import datetime
 
 import pandas as pd
 import streamlit as st
-import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 
@@ -97,6 +96,50 @@ p, label, span {
     margin-top: -4px;
     cursor: pointer;
     user-select: none;
+}
+
+/* Logo button styling so it matches exact .top-brand & .top-subtitle look */
+div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    height: auto !important;
+    min-height: 0 !important;
+    line-height: 1.25 !important;
+    transform: none !important;
+}
+
+div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button:hover,
+div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button:focus,
+div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button:active {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button p {
+    color: var(--gold) !important;
+    font-size: 25px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.3px !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+}
+
+div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button p::after {
+    content: "\\A SMART INVENTORY SYSTEM";
+    white-space: pre;
+    display: block;
+    color: var(--muted) !important;
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    letter-spacing: 2px !important;
+    margin-top: 2px;
 }
 
 .stButton > button {
@@ -1123,11 +1166,13 @@ top_cols = st.columns([2.1, 1.15, 1.05, 1.8, 1.45, 1.05])
 
 with top_cols[0]:
 
-    st.markdown(
-"""<div id="smartstock-logo-trigger" class="top-brand">✦ SmartStock AI</div>
-<div id="smartstock-sub-trigger" class="top-subtitle">SMART INVENTORY SYSTEM</div>""",
-        unsafe_allow_html=True,
-    )
+    if st.button(
+        "✦ SmartStock AI",
+        key="nav_logo_home",
+        use_container_width=False,
+    ):
+        st.session_state.active_page = "Home"
+        st.rerun()
 
 for idx, item in enumerate(nav_items, start=1):
 
@@ -1148,35 +1193,6 @@ for idx, item in enumerate(nav_items, start=1):
 
             st.session_state.active_page = item
             st.rerun()
-
-components.html(
-    """
-    <script>
-    (function() {
-        const win = window.parent;
-        const doc = win.document;
-        if (doc.__smartstockLogoBound) return;
-        doc.__smartstockLogoBound = true;
-
-        doc.addEventListener("click", function(e) {
-            const el = e.target.closest("#smartstock-logo-trigger, #smartstock-sub-trigger, .top-brand, .top-subtitle");
-            if (!el) return;
-            e.preventDefault();
-            e.stopPropagation();
-            try {
-                const url = new URL(win.location.href);
-                url.searchParams.set("goto", "home");
-                win.location.assign(url.toString());
-            } catch (err) {
-                const base = win.location.href.split("?")[0];
-                win.location.assign(base + "?goto=home");
-            }
-        }, true);
-    })();
-    </script>
-    """,
-    height=0,
-)
 
 
 st.divider()
