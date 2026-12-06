@@ -787,7 +787,7 @@ elif page == "AI Assistant":
     for m in st.session_state.messages:
         with st.chat_message(
             m["role"],
-            avatar="✨" if m["role"] == "assistant" else None
+            avatar="✨" if m["role"] == "assistant" else "👤"
         ):
             st.markdown(m["content"])
 
