@@ -929,6 +929,46 @@ def add_product_db(name: str, cat: str, qty: int,
         c.close()
 
 
+def update_supplier_email_db(prod_name: str, new_email: str):
+    clean_prod = (prod_name or "").strip()
+    clean_email = (new_email or "").strip()
+
+    if not clean_prod:
+        return False, "Product select karein."
+
+    if not clean_email or "@" not in clean_email or "." not in clean_email.split("@")[-1]:
+        return False, "Valid supplier email likhein."
+
+    c = get_conn()
+    try:
+        r = c.execute(
+            "SELECT id, supplier_email FROM products WHERE name = ?",
+            (clean_prod,),
+        ).fetchone()
+
+        if not r:
+            return False, "Product nahi mila."
+
+        pid, old_email = r[0], r[1]
+        c.execute(
+            "UPDATE products SET supplier_email = ? WHERE id = ?",
+            (clean_email, pid),
+        )
+        # Reset alert record if email changed so a low-stock product can notify the new supplier
+        if (old_email or "").strip().lower() != clean_email.lower():
+            c.execute(
+                "DELETE FROM low_stock_alerts WHERE product_id = ?",
+                (pid,),
+            )
+        c.commit()
+
+        notices = sync_low_stock_alerts(clean_prod)
+        extra = (" | " + " ; ".join(notices)) if notices else ""
+        return True, f"{clean_prod} supplier email updated to {clean_email}.{extra}"
+    finally:
+        c.close()
+
+
 def update_stock_db(prod: str, qty_val: int, sign: int):
 
     if not prod:
@@ -1625,6 +1665,57 @@ elif page == "Products":
 
                 st.session_state.show_add_form = False
                 st.rerun()
+
+    if not df_products_now.empty:
+        prod_names_ordered = (
+            df_products_now.sort_values("id", ascending=True)["name"]
+            .tolist()
+        )
+        email_map = dict(
+            zip(
+                df_products_now["name"],
+                df_products_now["supplier_email"].fillna(""),
+            )
+        )
+
+        with st.container(border=True):
+            st.subheader("Edit Supplier Email")
+            st.caption(
+                "Update the supplier email of any existing product manually."
+            )
+
+            with st.form("edit_supplier_email_form"):
+                ec1, ec2, ec3 = st.columns([2.5, 3, 1.5])
+
+                sel_prod = ec1.selectbox(
+                    "Select Product",
+                    prod_names_ordered,
+                    key="edit_sup_prod",
+                )
+
+                current_sup = str(email_map.get(sel_prod, "") or "")
+                new_sup_email = ec2.text_input(
+                    "Supplier Email",
+                    value=current_sup,
+                    placeholder="Enter supplier email",
+                    key=f"edit_sup_email_{sel_prod}",
+                )
+
+                sub_sup = ec3.form_submit_button(
+                    "Update Email",
+                    type="primary",
+                    use_container_width=True,
+                )
+
+                if sub_sup:
+                    ok, msg = update_supplier_email_db(
+                        sel_prod, new_sup_email
+                    )
+                    if ok:
+                        st.success(msg)
+                        st.rerun()
+                    else:
+                        st.error(msg)
 
     st.write("")
 
