@@ -464,8 +464,23 @@ for idx, item in enumerate(nav_items, start=1):
 
 st.divider()
 page = st.session_state.active_page
+if page == "Home":
+    st.markdown(
+        '<div class="brand-banner">Welcome to SmartStock AI</div>',
+        unsafe_allow_html=True
+    )
 
-if page == "Dashboard":
+    st.markdown(
+        '<div class="muted-sub">Your smart inventory management system</div>',
+        unsafe_allow_html=True
+    )
+
+    st.write("Manage your products, monitor stock, and get AI-powered inventory insights.")
+
+    if st.button("Open Dashboard"):
+        st.session_state.active_page = "Dashboard"
+        st.rerun()
+elif page == "Dashboard":
     st.markdown(
         '<div class="brand-banner">SmartStock Dashboard</div>',
         unsafe_allow_html=True
