@@ -41,7 +41,7 @@ st.markdown("""
     --border: rgba(212,175,87,0.25);
 }
 
-- {
+* {
     font-family: 'Poppins', sans-serif !important;
 }
 
@@ -81,6 +81,14 @@ p, label, span {
 
 /* Top navigation */
 
+a.brand-link,
+a.brand-link:hover,
+a.brand-link:focus,
+a.brand-link:visited {
+    text-decoration: none !important;
+    display: inline-block;
+}
+
 .top-brand {
     color: var(--gold);
     font-size: 25px;
@@ -89,59 +97,17 @@ p, label, span {
     padding-top: 5px;
     cursor: pointer;
     user-select: none;
+    line-height: 1.2;
 }
 
 .top-subtitle {
     color: var(--muted);
     font-size: 11px;
     letter-spacing: 2px;
-    margin-top: -4px;
+    margin-top: 2px;
     cursor: pointer;
     user-select: none;
-}
-
-/* Logo button styling scoped ONLY to top navbar first column */
-.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child .stButton > button {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    text-align: left !important;
-    justify-content: flex-start !important;
-    height: auto !important;
-    min-height: 0 !important;
-    line-height: 1.25 !important;
-    transform: none !important;
-}
-
-.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child .stButton > button:hover,
-.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child .stButton > button:focus,
-.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child .stButton > button:active {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    transform: none !important;
-}
-
-.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child .stButton > button p {
-    color: var(--gold) !important;
-    font-size: 25px !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.3px !important;
-    line-height: 1.2 !important;
-    margin: 0 !important;
-}
-
-.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child .stButton > button p::after {
-    content: "\\A SMART INVENTORY SYSTEM";
-    white-space: pre;
-    display: block;
-    color: var(--muted) !important;
-    font-size: 11px !important;
-    font-weight: 400 !important;
-    letter-spacing: 2px !important;
-    margin-top: 2px;
+    line-height: 1.25;
 }
 
 .stButton > button {
@@ -1326,6 +1292,8 @@ if "active_page" not in st.session_state:
 
 if st.query_params.get("goto") == "home":
     st.session_state.active_page = "Home"
+    st.session_state.show_add_form = False
+    st.session_state.show_edit_email_form = False
     st.query_params.clear()
     st.rerun()
 
@@ -1374,15 +1342,10 @@ top_cols = st.columns([2.1, 1.15, 1.05, 1.8, 1.45, 1.05])
 
 with top_cols[0]:
 
-    if st.button(
-        "✦ SmartStock AI",
-        key="nav_logo_home",
-        use_container_width=False,
-    ):
-        st.session_state.active_page = "Home"
-        st.session_state.show_add_form = False
-        st.session_state.show_edit_email_form = False
-        st.rerun()
+    st.markdown(
+        '<a href="?goto=home" target="_self" class="brand-link"><div class="top-brand">✦ SmartStock AI</div><div class="top-subtitle">SMART INVENTORY SYSTEM</div></a>',
+        unsafe_allow_html=True,
+    )
 
 for idx, item in enumerate(nav_items, start=1):
 
