@@ -762,8 +762,7 @@ elif page == "AI Assistant":
     </div>
 </div>
 """, unsafe_allow_html=True)
-
-    chip_cols = st.columns(4)
+chip_cols = st.columns(4)
     quick_prompts = [
         ("Full Inventory Dikhao", "Show all products in inventory cleanly."),
         ("Low Stock Items", "Which products are currently low stock?"),
