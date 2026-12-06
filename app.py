@@ -735,8 +735,33 @@ elif page == "Stock Management":
 
 
 elif page == "AI Assistant":
-    st.markdown('<div class="sec-title">SmartStock AI Assistant</div>', unsafe_allow_html=True)
-    st.caption("Live Inventory Connected — queries, stock updates aur low-stock alerts poochhein")
+   st.markdown("""
+<div style="
+    background: linear-gradient(135deg, #242018, #100F0D);
+    border: 1px solid #B89545;
+    border-radius: 16px;
+    padding: 22px 25px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+">
+    <div style="
+        background: #3A3020;
+        border: 1px solid #D4AF57;
+        border-radius: 14px;
+        padding: 10px 17px;
+        font-size: 38px;
+        color: #D4AF57;
+    ">✦</div>
+    <div>
+        <h2 style="color:#D4AF57; margin:0;">SmartStock AI Assistant</h2>
+        <p style="color:#C5BFAF; margin:5px 0 0 0;">
+            Live Inventory Connected — Your intelligent inventory companion
+        </p>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
     chip_cols = st.columns(4)
     quick_prompts = [
