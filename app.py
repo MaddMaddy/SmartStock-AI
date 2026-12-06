@@ -1077,25 +1077,24 @@ page = st.session_state.active_page
 
 if page == "Home":
 
-    st.markdown(
-        """
+   if page == "Home":
+
+    st.markdown("""
         <div class="hero-section">
             <div class="hero-label">
                 SMART INVENTORY MANAGEMENT
             </div>
 
-           <div class="hero-title">
-    Welcome to SmartStock AI
-</div>
+            <div class="hero-title">
+                Welcome to SmartStock AI
+            </div>
 
-<div class="hero-description">
-    Manage your inventory smarter, faster and easier.
-    Your complete inventory management solution.
-</div>
+            <div class="hero-description">
+                Manage your inventory smarter, faster and easier.
+                Your complete inventory management solution.
+            </div>
         </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    """, unsafe_allow_html=True)
 
     st.markdown(
         """
