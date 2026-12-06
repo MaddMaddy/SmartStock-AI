@@ -100,8 +100,8 @@ p, label, span {
     user-select: none;
 }
 
-/* Logo button styling so it matches exact .top-brand & .top-subtitle look */
-div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button {
+/* Logo button styling scoped ONLY to top navbar first column */
+.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child .stButton > button {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -115,16 +115,16 @@ div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button {
     transform: none !important;
 }
 
-div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button:hover,
-div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button:focus,
-div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button:active {
+.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child .stButton > button:hover,
+.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child .stButton > button:focus,
+.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child .stButton > button:active {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     transform: none !important;
 }
 
-div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button p {
+.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child .stButton > button p {
     color: var(--gold) !important;
     font-size: 25px !important;
     font-weight: 800 !important;
@@ -133,7 +133,7 @@ div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button p {
     margin: 0 !important;
 }
 
-div[data-testid="stHorizontalBlock"] > div:first-child .stButton > button p::after {
+.main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child .stButton > button p::after {
     content: "\\A SMART INVENTORY SYSTEM";
     white-space: pre;
     display: block;
@@ -775,9 +775,11 @@ def get_kpis():
             ).fetchone()[0]
         )
 
-        av = c.execute(
-            "SELECT COUNT(*) FROM products WHERE quantity>0"
-        ).fetchone()[0]
+        av = int(
+            c.execute(
+                "SELECT COALESCE(SUM(quantity),0) FROM products WHERE quantity>0"
+            ).fetchone()[0]
+        )
 
         ac = c.execute(
             "SELECT COUNT(*) FROM products WHERE is_active=1"
@@ -2001,6 +2003,7 @@ elif page == "AI Assistant":
 
         if chip_cols[i].button(
             label,
+            key=f"quick_chip_{i}",
             use_container_width=True,
         ):
 
