@@ -4,6 +4,7 @@ from datetime import datetime
 
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 
@@ -85,6 +86,7 @@ p, label, span {
     font-weight: 800;
     letter-spacing: 0.3px;
     padding-top: 5px;
+    cursor: pointer;
 }
 
 .top-subtitle {
@@ -92,32 +94,7 @@ p, label, span {
     font-size: 11px;
     letter-spacing: 2px;
     margin-top: -4px;
-}
-
-/* Invisible clickable hit-area over the exact logo text without changing its look */
-.brand-hit-wrap {
-    position: relative;
-}
-
-.brand-hit-wrap .stButton {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 10;
-    opacity: 0;
-}
-
-.brand-hit-wrap .stButton > button {
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    cursor: pointer !important;
-    transform: none !important;
-    box-shadow: none !important;
-    border: none !important;
+    cursor: pointer;
 }
 
 .stButton > button {
@@ -1100,6 +1077,11 @@ def ask_gemini(msg, history=None):
 if "active_page" not in st.session_state:
     st.session_state.active_page = "Home"
 
+if st.query_params.get("goto") == "home":
+    st.session_state.active_page = "Home"
+    st.query_params.clear()
+    st.rerun()
+
 if "show_add_form" not in st.session_state:
     st.session_state.show_add_form = False
 
@@ -1139,16 +1121,11 @@ top_cols = st.columns([2.1, 1.15, 1.05, 1.8, 1.45, 1.05])
 
 with top_cols[0]:
 
-    st.markdown('<div class="brand-hit-wrap">', unsafe_allow_html=True)
     st.markdown(
 """<div class="top-brand">✦ SmartStock AI</div>
 <div class="top-subtitle">SMART INVENTORY SYSTEM</div>""",
         unsafe_allow_html=True,
     )
-    if st.button("Home", key="nav_home_logo"):
-        st.session_state.active_page = "Home"
-        st.rerun()
-    st.markdown('</div>', unsafe_allow_html=True)
 
 for idx, item in enumerate(nav_items, start=1):
 
@@ -1169,6 +1146,27 @@ for idx, item in enumerate(nav_items, start=1):
 
             st.session_state.active_page = item
             st.rerun()
+
+components.html(
+    """
+    <script>
+    (function() {
+        const doc = window.parent.document;
+        if (doc.__smartstockLogoBound) return;
+        doc.__smartstockLogoBound = true;
+
+        doc.addEventListener("click", function(e) {
+            const target = e.target.closest(".top-brand, .top-subtitle");
+            if (!target) return;
+            const url = new URL(window.parent.location.href);
+            url.searchParams.set("goto", "home");
+            window.parent.location.assign(url.toString());
+        }, true);
+    })();
+    </script>
+    """,
+    height=0,
+)
 
 
 st.divider()
