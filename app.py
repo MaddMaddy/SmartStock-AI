@@ -1,6 +1,8 @@
 import os
+import smtplib
 import sqlite3
 from datetime import datetime
+from email.message import EmailMessage
 
 import pandas as pd
 import streamlit as st
@@ -39,7 +41,7 @@ st.markdown("""
     --border: rgba(212,175,87,0.25);
 }
 
-- {
+* {
     font-family: 'Poppins', sans-serif !important;
 }
 
@@ -377,6 +379,16 @@ table.smart-table tbody tr:last-child td {
     border-bottom: none;
 }
 
+.low-stock-alert {
+    color: #FF5252 !important;
+    background: rgba(255, 82, 82, 0.16);
+    border: 1px solid rgba(255, 82, 82, 0.55);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-weight: 700 !important;
+    display: inline-block;
+}
+
 /* Dataframes */
 
 [data-testid="stDataFrame"] {
@@ -448,16 +460,24 @@ hr {
 
 
 # =========================================================
-# GEMINI CONFIGURATION
+# GEMINI & EMAIL CONFIGURATION
 # =========================================================
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-
-if not GEMINI_API_KEY:
+def get_secret_or_env(key: str, default: str = "") -> str:
+    val = os.getenv(key, "").strip()
+    if val:
+        return val
     try:
-        GEMINI_API_KEY = str(st.secrets["GEMINI_API_KEY"]).strip()
+        return str(st.secrets[key]).strip()
     except Exception:
-        GEMINI_API_KEY = ""
+        return default
+
+
+GEMINI_API_KEY = get_secret_or_env("GEMINI_API_KEY", "")
+SMTP_HOST = get_secret_or_env("SMTP_HOST", "smtp.gmail.com")
+SMTP_PORT = int(get_secret_or_env("SMTP_PORT", "587") or 587)
+SMTP_EMAIL = get_secret_or_env("SMTP_EMAIL", "")
+SMTP_PASSWORD = get_secret_or_env("SMTP_PASSWORD", "").replace(" ", "")
 
 client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 
@@ -516,6 +536,15 @@ def init_db():
             movement_type TEXT,
             quantity INTEGER,
             created_at TEXT
+        )
+        """
+    )
+
+    c.execute(
+        """
+        CREATE TABLE IF NOT EXISTS low_stock_alerts (
+            product_id INTEGER PRIMARY KEY,
+            last_alerted_at TEXT
         )
         """
     )
@@ -580,6 +609,112 @@ init_db()
 
 
 # =========================================================
+# LOW STOCK & SUPPLIER EMAIL TRIGGER
+# =========================================================
+
+def send_supplier_low_stock_email(
+    supplier_email: str,
+    product_name: str,
+    category: str,
+    qty: int,
+    min_lvl: int,
+):
+    if not supplier_email or "@" not in supplier_email:
+        return False, f"Supplier email missing for '{product_name}'."
+
+    if not SMTP_EMAIL or not SMTP_PASSWORD:
+        return (
+            False,
+            f"Low stock email for '{product_name}' skipped: SMTP_EMAIL / SMTP_PASSWORD not set.",
+        )
+
+    msg = EmailMessage()
+    msg["Subject"] = f"Low Stock Alert: {product_name} ({qty} left)"
+    msg["From"] = SMTP_EMAIL
+    msg["To"] = supplier_email
+    msg.set_content(
+        f"Hello,\n\n"
+        f"This is an automated low-stock alert from SmartStock AI.\n\n"
+        f"Product: {product_name}\n"
+        f"Category: {category}\n"
+        f"Current Stock: {qty} units\n"
+        f"Minimum Threshold: {min_lvl} units\n\n"
+        f"Your product is below the minimum stock level. Please arrange a restock as soon as possible.\n\n"
+        f"Regards,\nSmartStock AI"
+    )
+
+    try:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as server:
+            server.starttls()
+            server.login(SMTP_EMAIL, SMTP_PASSWORD)
+            server.send_message(msg)
+        return True, f"Low stock email sent to {supplier_email} for '{product_name}'."
+    except Exception as e:
+        return False, f"Failed to send email to {supplier_email}: {e}"
+
+
+def sync_low_stock_alerts(target_product_name: str = None):
+    c = get_conn()
+    notices = []
+
+    try:
+        if target_product_name:
+            rows = c.execute(
+                """
+                SELECT id, name, category, quantity, min_threshold, supplier_email
+                FROM products
+                WHERE LOWER(name) = LOWER(?)
+                """,
+                (target_product_name,),
+            ).fetchall()
+        else:
+            rows = c.execute(
+                """
+                SELECT id, name, category, quantity, min_threshold, supplier_email
+                FROM products
+                """
+            ).fetchall()
+
+        for pid, pname, pcat, pqty, pmin, psup in rows:
+            q_val = int(pqty or 0)
+            m_val = int(pmin if pmin is not None else DEFAULT_MIN_LEVEL)
+            already_alerted = (
+                c.execute(
+                    "SELECT 1 FROM low_stock_alerts WHERE product_id = ?",
+                    (pid,),
+                ).fetchone()
+                is not None
+            )
+
+            if q_val < m_val:
+                if not already_alerted:
+                    _, info = send_supplier_low_stock_email(
+                        psup or "", pname, pcat or "", q_val, m_val
+                    )
+                    c.execute(
+                        """
+                        INSERT OR REPLACE INTO low_stock_alerts
+                        (product_id, last_alerted_at)
+                        VALUES (?, ?)
+                        """,
+                        (pid, datetime.now().strftime("%Y-%m-%d %H:%M:%S")),
+                    )
+                    c.commit()
+                    notices.append(info)
+            else:
+                if already_alerted:
+                    c.execute(
+                        "DELETE FROM low_stock_alerts WHERE product_id = ?",
+                        (pid,),
+                    )
+                    c.commit()
+
+        return notices
+    finally:
+        c.close()
+
+
+# =========================================================
 # INVENTORY FUNCTIONS
 # =========================================================
 
@@ -600,10 +735,16 @@ def render_styled_table(df: pd.DataFrame):
 
     rows_html_list = []
     for _, row in df.iterrows():
-        cells_html = "".join(
-            f"<td>{str(val)}</td>" for val in row
-        )
-        rows_html_list.append(f"<tr>{cells_html}</tr>")
+        cells_html = []
+        for col, val in zip(df.columns, row):
+            s_val = str(val)
+            if str(col) == "Status" and s_val == "Low Stock":
+                cells_html.append(
+                    '<td><span class="low-stock-alert">⚠ Low Stock</span></td>'
+                )
+            else:
+                cells_html.append(f"<td>{s_val}</td>")
+        rows_html_list.append(f"<tr>{''.join(cells_html)}</tr>")
 
     body_html = "".join(rows_html_list)
 
@@ -773,7 +914,10 @@ def add_product_db(name: str, cat: str, qty: int,
 
         c.commit()
 
-        return True, f"'{clean_name}' added (Min Level: {min_val})."
+        notices = sync_low_stock_alerts(clean_name)
+        extra = (" | " + " ; ".join(notices)) if notices else ""
+
+        return True, f"'{clean_name}' added (Min Level: {min_val}).{extra}"
 
     except sqlite3.IntegrityError:
         return False, f"'{clean_name}' already exists."
@@ -831,7 +975,10 @@ def update_stock_db(prod: str, qty_val: int, sign: int):
 
         c.commit()
 
-        return True, f"{prod}: {old_q} -> {nq}"
+        notices = sync_low_stock_alerts(prod)
+        extra = (" | " + " ; ".join(notices)) if notices else ""
+
+        return True, f"{prod}: {old_q} -> {nq}{extra}"
 
     finally:
         c.close()
@@ -940,9 +1087,12 @@ def change_stock(product_name: str, delta: int) -> str:
 
         c.commit()
 
+        notices = sync_low_stock_alerts(r[1])
+        extra = (" " + " ".join(notices)) if notices else ""
+
         return (
             f"Updated existing product '{r[1]}': "
-            f"{old_q} -> {nq}."
+            f"{old_q} -> {nq}.{extra}"
         )
 
     finally:
@@ -987,7 +1137,10 @@ def create_product(
 
         c.commit()
 
-        return f"Added {name}"
+        notices = sync_low_stock_alerts(name)
+        extra = (" " + " ".join(notices)) if notices else ""
+
+        return f"Added {name}{extra}"
 
     except Exception as e:
         return str(e)
@@ -1013,6 +1166,11 @@ def remove_product(product_name: str) -> str:
 
         c.execute(
             "DELETE FROM products WHERE id=?",
+            (r[0],),
+        )
+
+        c.execute(
+            "DELETE FROM low_stock_alerts WHERE product_id=?",
             (r[0],),
         )
 
@@ -1357,6 +1515,22 @@ elif page == "Products":
                 not st.session_state.show_add_form
             )
 
+    df_products_now = get_products_df()
+    low_now = (
+        df_products_now[df_products_now["Status"] == "Low Stock"]
+        if not df_products_now.empty
+        else pd.DataFrame()
+    )
+
+    if not low_now.empty:
+        low_names = ", ".join(
+            f"{r['name']} ({r['quantity']} left)"
+            for _, r in low_now.iterrows()
+        )
+        st.error(
+            f"🚨 LOW STOCK ALERT: {low_names} — stock minimum threshold (< 3) se kam hai!"
+        )
+
     if st.session_state.show_add_form:
 
         rid = st.session_state.add_form_reset_id
@@ -1459,7 +1633,7 @@ elif page == "Products":
         unsafe_allow_html=True,
     )
 
-    render_styled_table(get_products_df())
+    render_styled_table(df_products_now)
 
 
 # =========================================================
