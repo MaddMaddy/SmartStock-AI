@@ -15,6 +15,11 @@ st.markdown("""
     background: #171614;
     color: #F5F0E5;
 }
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+* {
+    font-family: 'Poppins', sans-serif !important;
+}
 
 [data-testid="stSidebar"] {
     background: #100F0D;
