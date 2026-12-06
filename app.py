@@ -464,22 +464,83 @@ for idx, item in enumerate(nav_items, start=1):
 
 st.divider()
 page = st.session_state.active_page
+
 if page == "Home":
+    st.markdown("""
+    <div style="
+        background: linear-gradient(135deg, #242018, #100F0D);
+        border: 1px solid #B89545;
+        border-radius: 18px;
+        padding: 45px 35px;
+        margin-top: 15px;
+        text-align: center;
+    ">
+        <p style="color:#D4AF57; font-size:14px; letter-spacing:3px;">
+            SMART INVENTORY MANAGEMENT
+        </p>
+        <h1 style="color:#F5F0E5; font-size:42px;">
+            Welcome to SmartStock AI
+        </h1>
+        <p style="color:#C5BFAF; font-size:17px;">
+            Manage your inventory smarter, faster and easier.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.write("")
     st.markdown(
-        '<div class="brand-banner">Welcome to SmartStock AI</div>',
+        '<h2 style="text-align:center;color:#D4AF57;">Everything You Need</h2>',
         unsafe_allow_html=True
     )
 
-    st.markdown(
-        '<div class="muted-sub">Your smart inventory management system</div>',
-        unsafe_allow_html=True
-    )
+    col1, col2 = st.columns(2)
 
-    st.write("Manage your products, monitor stock, and get AI-powered inventory insights.")
+    with col1:
+        st.markdown("""
+        <div style="background:#201E19;padding:24px;border-radius:14px;
+        border:1px solid #514329;min-height:145px;">
+            <h3 style="color:#D4AF57;">📦 Inventory Management</h3>
+            <p style="color:#D5D0C5;">Manage products, categories and stock details in one place.</p>
+        </div>
+        """, unsafe_allow_html=True)
 
-    if st.button("Open Dashboard"):
-        st.session_state.active_page = "Dashboard"
-        st.rerun()
+    with col2:
+        st.markdown("""
+        <div style="background:#201E19;padding:24px;border-radius:14px;
+        border:1px solid #514329;min-height:145px;">
+            <h3 style="color:#D4AF57;">🤖 AI Assistant</h3>
+            <p style="color:#D5D0C5;">Ask questions and get intelligent inventory insights.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    col3, col4 = st.columns(2)
+
+    with col3:
+        st.markdown("""
+        <div style="background:#201E19;padding:24px;border-radius:14px;
+        border:1px solid #514329;min-height:145px;">
+            <h3 style="color:#D4AF57;">🔔 Stock Alerts</h3>
+            <p style="color:#D5D0C5;">Keep track of low-stock products and avoid shortages.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col4:
+        st.markdown("""
+        <div style="background:#201E19;padding:24px;border-radius:14px;
+        border:1px solid #514329;min-height:145px;">
+            <h3 style="color:#D4AF57;">📊 Reports & Analytics</h3>
+            <p style="color:#D5D0C5;">View inventory reports and understand your stock.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.write("")
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    left, center, right = st.columns([1, 2, 1])
+    with center:
+        if st.button("🚀  Open Dashboard", use_container_width=True):
+            st.session_state.active_page = "Dashboard"
+            st.rerun()
 elif page == "Dashboard":
     st.markdown(
         '<div class="brand-banner">SmartStock Dashboard</div>',
