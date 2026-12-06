@@ -451,7 +451,7 @@ top_cols = st.columns([2.2, 1.2, 1.2, 1.8, 1.5, 1.2])
 
 with top_cols[0]:
     if st.button("SmartStock AI", key="logo_home_btn", use_container_width=True):
-        st.session_state.active_page = "Dashboard"
+        st.session_state.active_page = "Home"
         st.rerun()
 
 for idx, item in enumerate(nav_items, start=1):
