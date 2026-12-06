@@ -1,4 +1,3 @@
-
 import os
 import sqlite3
 from datetime import datetime
@@ -1038,10 +1037,8 @@ top_cols = st.columns([2.1, 1.15, 1.05, 1.8, 1.45, 1.05])
 with top_cols[0]:
 
     st.markdown(
-        """
-        <div class="top-brand">✦ SmartStock AI</div>
-        <div class="top-subtitle">SMART INVENTORY SYSTEM</div>
-        """,
+"""<div class="top-brand">✦ SmartStock AI</div>
+<div class="top-subtitle">SMART INVENTORY SYSTEM</div>""",
         unsafe_allow_html=True,
     )
 
@@ -1078,30 +1075,16 @@ page = st.session_state.active_page
 if page == "Home":
 
     st.markdown(
-        """
-        <div class="hero-section">
-            <div class="hero-label">
-                SMART INVENTORY MANAGEMENT
-            </div>
-
-            <div class="hero-title">
-                Welcome to SmartStock AI
-            </div>
-
-            <div class="hero-description">
-                Manage your inventory smarter, faster and easier.
-                Your complete inventory management solution.
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True
+"""<div class="hero-section">
+<div class="hero-label">SMART INVENTORY MANAGEMENT</div>
+<div class="hero-title">Welcome to SmartStock AI</div>
+<div class="hero-description">Manage your inventory smarter, faster and easier. Your complete inventory management solution.</div>
+</div>""",
+        unsafe_allow_html=True,
     )
+
     st.markdown(
-        """
-        <h2 style="text-align:center; margin-bottom:25px;">
-            Everything You Need
-        </h2>
-        """,
+        '<h2 style="text-align:center; margin-bottom:25px;">Everything You Need</h2>',
         unsafe_allow_html=True,
     )
 
@@ -1110,32 +1093,22 @@ if page == "Home":
     with col1:
 
         st.markdown(
-            """
-            <div class="feature-card">
-                <div class="feature-icon">▦</div>
-                <h3>Inventory Management</h3>
-                <p>
-                    Manage products, categories and stock details
-                    in one convenient place.
-                </p>
-            </div>
-            """,
+"""<div class="feature-card">
+<div class="feature-icon">▦</div>
+<h3>Inventory Management</h3>
+<p>Manage products, categories and stock details in one convenient place.</p>
+</div>""",
             unsafe_allow_html=True,
         )
 
     with col2:
 
         st.markdown(
-            """
-            <div class="feature-card">
-                <div class="feature-icon">✧</div>
-                <h3>AI Assistant</h3>
-                <p>
-                    Ask questions and get intelligent inventory
-                    insights with your AI assistant.
-                </p>
-            </div>
-            """,
+"""<div class="feature-card">
+<div class="feature-icon">✧</div>
+<h3>AI Assistant</h3>
+<p>Ask questions and get intelligent inventory insights with your AI assistant.</p>
+</div>""",
             unsafe_allow_html=True,
         )
 
@@ -1146,32 +1119,22 @@ if page == "Home":
     with col3:
 
         st.markdown(
-            """
-            <div class="feature-card">
-                <div class="feature-icon">⌁</div>
-                <h3>Stock Alerts</h3>
-                <p>
-                    Keep track of low-stock products and
-                    stay informed about inventory shortages.
-                </p>
-            </div>
-            """,
+"""<div class="feature-card">
+<div class="feature-icon">⌁</div>
+<h3>Stock Alerts</h3>
+<p>Keep track of low-stock products and stay informed about inventory shortages.</p>
+</div>""",
             unsafe_allow_html=True,
         )
 
     with col4:
 
         st.markdown(
-            """
-            <div class="feature-card">
-                <div class="feature-icon">◫</div>
-                <h3>Reports & Analytics</h3>
-                <p>
-                    View stock movement history and understand
-                    your inventory through reports.
-                </p>
-            </div>
-            """,
+"""<div class="feature-card">
+<div class="feature-icon">◫</div>
+<h3>Reports & Analytics</h3>
+<p>View stock movement history and understand your inventory through reports.</p>
+</div>""",
             unsafe_allow_html=True,
         )
 
@@ -1204,12 +1167,7 @@ elif page == "Dashboard":
     )
 
     st.markdown(
-        f"""
-        <div class="muted-sub">
-            Manage your inventory easily |
-            {datetime.now().strftime("%d %B %Y")}
-        </div>
-        """,
+        f'<div class="muted-sub">Manage your inventory easily | {datetime.now().strftime("%d %B %Y")}</div>',
         unsafe_allow_html=True,
     )
 
@@ -1538,33 +1496,13 @@ elif page == "Stock Management":
 elif page == "AI Assistant":
 
     st.markdown(
-        """
-        <div class="hero-section"
-             style="padding:22px 25px; text-align:left;
-                    display:flex; align-items:center; gap:18px;">
-
-            <div style="
-                background:#3A3020;
-                border:1px solid #D4AF57;
-                border-radius:14px;
-                padding:10px 17px;
-                font-size:36px;
-                color:#D4AF57;
-            ">✦</div>
-
-            <div>
-                <h2 style="margin:0;">
-                    SmartStock AI Assistant
-                </h2>
-
-                <p style="color:#C5BFAF; margin:5px 0 0 0;">
-                    Live Inventory Connected —
-                    Your intelligent inventory companion
-                </p>
-            </div>
-
-        </div>
-        """,
+"""<div class="hero-section" style="padding:22px 25px; text-align:left; display:flex; align-items:center; gap:18px;">
+<div style="background:#3A3020; border:1px solid #D4AF57; border-radius:14px; padding:10px 17px; font-size:36px; color:#D4AF57;">✦</div>
+<div>
+<h2 style="margin:0;">SmartStock AI Assistant</h2>
+<p style="color:#C5BFAF; margin:5px 0 0 0;">Live Inventory Connected — Your intelligent inventory companion</p>
+</div>
+</div>""",
         unsafe_allow_html=True,
     )
 
@@ -1800,10 +1738,6 @@ elif page == "Reports":
 # =========================================================
 
 st.markdown(
-    """
-    <div class="app-footer">
-        ✦ SmartStock AI | Smart Inventory Management System
-    </div>
-    """,
+"""<div class="app-footer">✦ SmartStock AI | Smart Inventory Management System</div>""",
     unsafe_allow_html=True,
 )
