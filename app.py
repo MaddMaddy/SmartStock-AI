@@ -91,6 +91,50 @@ h1, h2, h3 {
     visibility: visible !important;
     opacity: 1 !important;
 }
+
+.feature-card {
+    background: linear-gradient(145deg, #29251C, #171512);
+    padding: 25px;
+    border-radius: 18px;
+    border: 1px solid rgba(212, 175, 87, 0.35);
+    min-height: 175px;
+    transition: all 0.35s ease;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.2);
+}
+
+.feature-card:hover {
+    transform: translateY(-7px);
+    border-color: #D4AF57;
+    box-shadow: 0 12px 28px rgba(212,175,87,0.16);
+}
+
+.feature-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #D4AF57, #8F7135);
+    color: #171614;
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 15px;
+    box-shadow: 0 5px 15px rgba(212,175,87,0.2);
+}
+
+.feature-card h3 {
+    color: #E2B957 !important;
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.feature-card p {
+    color: #D5D0C5;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
