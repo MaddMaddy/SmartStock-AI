@@ -778,9 +778,12 @@ elif page == "AI Assistant":
         if chip_cols[i].button(label, use_container_width=True):
             triggered_prompt = q_text
 
-    for m in st.session_state.messages:
-        with st.chat_message(m["role"]):
-            st.markdown(m["content"])
+   for m in st.session_state.messages:
+    with st.chat_message(
+        m["role"],
+        avatar="✦" if m["role"] == "assistant" else None
+    ):
+        st.markdown(m["content"])
 
     user_input = st.chat_input("Message SmartStock AI... (e.g. 'Charger mein 20 units add karo')")
     prompt_to_run = user_input or triggered_prompt
