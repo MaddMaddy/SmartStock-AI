@@ -11,6 +11,20 @@ st.set_page_config(page_title="SmartStock AI", layout="wide")
 
 st.markdown("""
 <style>
+.stButton > button {
+    transition: all 0.3s ease-in-out !important;
+    border-radius: 10px !important;
+}
+
+.stButton > button:hover {
+    transform: translateY(-3px);
+    border-color: #D4AF57 !important;
+    box-shadow: 0 5px 15px rgba(212, 175, 87, 0.25);
+}
+
+.stButton > button:active {
+    transform: scale(0.97);
+}
 .stApp {
     background: #171614;
     color: #F5F0E5;
