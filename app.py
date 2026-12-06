@@ -86,7 +86,7 @@ p, label, span {
 }
 
 .main .block-container > div > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:not(:first-child) .stButton > button {
-    margin-top: 4px !important;
+    margin-top: 10px !important;
 }
 
 a.brand-link,
@@ -97,7 +97,8 @@ a.brand-link:active {
     text-decoration: none !important;
     display: inline-block;
     color: var(--gold) !important;
-    padding-top: 4px !important;
+    padding-top: 0px !important;
+    margin-top: -2px !important;
 }
 
 a.brand-link .top-brand,
