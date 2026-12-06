@@ -512,35 +512,91 @@ elif page == "Products":
 
 elif page == "Stock Management":
     st.markdown('<div class="sec-title">Stock Management</div>', unsafe_allow_html=True)
+
     c = get_conn()
     try:
-        prod_list = [r[0] for r in c.execute("SELECT name FROM products ORDER BY id ASC").fetchall()]
+        prod_list = [
+            r[0] for r in c.execute(
+                "SELECT name FROM products ORDER BY id ASC"
+            ).fetchall()
+        ]
     finally:
         c.close()
 
     if not prod_list:
         st.warning("Koi product mojood nahi hai.")
+
     else:
         st.subheader("↓ Stock In")
         st.info("Add new products or increase existing stock quantity.")
-        in_c1, in_c2, in_c3 = st.columns([3, 2, 1.5])
-        dd_in = in_c1.selectbox("Select Product (Stock In)", prod_list, key="dd_in")
-        qb_in = in_c2.number_input("Quantity to Add", min_value=1, value=10, step=1, key="qb_in")
-        if in_c3.button("+ Add Stock", type="primary", use_container_width=True):
-            ok, msg = update_stock_db(dd_in, qb_in, 1)
-            st.success(msg) if ok else st.error(msg)
-            st.rerun()
+
+        with st.form("stock_in_form", clear_on_submit=True):
+            in_c1, in_c2, in_c3 = st.columns([3, 2, 1.5])
+
+            dd_in = in_c1.selectbox(
+                "Select Product (Stock In)",
+                prod_list,
+                key="dd_in"
+            )
+
+            qb_in = in_c2.number_input(
+                "Quantity to Add",
+                min_value=1,
+                value=10,
+                step=1,
+                key="qb_in"
+            )
+
+            submitted_in = in_c3.form_submit_button(
+                "+ Add Stock",
+                type="primary",
+                use_container_width=True
+            )
+
+            if submitted_in:
+                ok, msg = update_stock_db(dd_in, qb_in, 1)
+
+                if ok:
+                    st.success(msg)
+                else:
+                    st.error(msg)
 
         st.divider()
+
         st.subheader("↑ Stock Out")
         st.info("Remove products from your available inventory.")
-        out_c1, out_c2, out_c3 = st.columns([3, 2, 1.5])
-        dd_out = out_c1.selectbox("Select Product (Stock Out)", prod_list, key="dd_out")
-        qb_out = out_c2.number_input("Quantity to Remove", min_value=1, value=1, step=1, key="qb_out")
-        if out_c3.button("- Remove Stock", type="primary", use_container_width=True):
-            ok, msg = update_stock_db(dd_out, qb_out, -1)
-            st.success(msg) if ok else st.error(msg)
-            st.rerun()
+
+        with st.form("stock_out_form", clear_on_submit=True):
+            out_c1, out_c2, out_c3 = st.columns([3, 2, 1.5])
+
+            dd_out = out_c1.selectbox(
+                "Select Product (Stock Out)",
+                prod_list,
+                key="dd_out"
+            )
+
+            qb_out = out_c2.number_input(
+                "Quantity to Remove",
+                min_value=1,
+                value=1,
+                step=1,
+                key="qb_out"
+            )
+
+            submitted_out = out_c3.form_submit_button(
+                "- Remove Stock",
+                type="primary",
+                use_container_width=True
+            )
+
+            if submitted_out:
+                ok, msg = update_stock_db(dd_out, qb_out, -1)
+
+                if ok:
+                    st.success(msg)
+                else:
+                    st.error(msg)
+
 
 elif page == "AI Assistant":
     st.markdown('<div class="sec-title">SmartStock AI Assistant</div>', unsafe_allow_html=True)
