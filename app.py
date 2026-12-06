@@ -511,7 +511,10 @@ elif page == "Products":
     st.dataframe(get_products_df(), use_container_width=True, hide_index=True)
 
 elif page == "Stock Management":
-    st.markdown('<div class="sec-title">Stock Management</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="sec-title">Stock Management</div>',
+        unsafe_allow_html=True
+    )
 
     c = get_conn()
     try:
@@ -527,6 +530,7 @@ elif page == "Stock Management":
         st.warning("Koi product mojood nahi hai.")
 
     else:
+        # STOCK IN
         st.subheader("↓ Stock In")
         st.info("Add new products or increase existing stock quantity.")
 
@@ -535,16 +539,16 @@ elif page == "Stock Management":
 
             dd_in = in_c1.selectbox(
                 "Select Product (Stock In)",
-                prod_list,
+                [""] + prod_list,
+                index=0,
                 key="dd_in"
             )
 
-            qb_in = in_c2.number_input(
+            qty_in_text = in_c2.text_input(
                 "Quantity to Add",
-                min_value=1,
-                value=10,
-                step=1,
-                key="qb_in"
+                value="",
+                placeholder="Enter quantity",
+                key="qty_in_text"
             )
 
             submitted_in = in_c3.form_submit_button(
@@ -554,15 +558,22 @@ elif page == "Stock Management":
             )
 
             if submitted_in:
-                ok, msg = update_stock_db(dd_in, qb_in, 1)
-
-                if ok:
-                    st.success(msg)
+                if not dd_in:
+                    st.warning("Please select a product.")
+                elif not qty_in_text.strip().isdigit() or int(qty_in_text) <= 0:
+                    st.warning("Please enter a valid quantity.")
                 else:
-                    st.error(msg)
+                    ok, msg = update_stock_db(
+                        dd_in, int(qty_in_text), 1
+                    )
+                    if ok:
+                        st.success(msg)
+                    else:
+                        st.error(msg)
 
         st.divider()
 
+        # STOCK OUT
         st.subheader("↑ Stock Out")
         st.info("Remove products from your available inventory.")
 
@@ -571,16 +582,16 @@ elif page == "Stock Management":
 
             dd_out = out_c1.selectbox(
                 "Select Product (Stock Out)",
-                prod_list,
+                [""] + prod_list,
+                index=0,
                 key="dd_out"
             )
 
-            qb_out = out_c2.number_input(
+            qty_out_text = out_c2.text_input(
                 "Quantity to Remove",
-                min_value=1,
-                value=1,
-                step=1,
-                key="qb_out"
+                value="",
+                placeholder="Enter quantity",
+                key="qty_out_text"
             )
 
             submitted_out = out_c3.form_submit_button(
@@ -590,12 +601,18 @@ elif page == "Stock Management":
             )
 
             if submitted_out:
-                ok, msg = update_stock_db(dd_out, qb_out, -1)
-
-                if ok:
-                    st.success(msg)
+                if not dd_out:
+                    st.warning("Please select a product.")
+                elif not qty_out_text.strip().isdigit() or int(qty_out_text) <= 0:
+                    st.warning("Please enter a valid quantity.")
                 else:
-                    st.error(msg)
+                    ok, msg = update_stock_db(
+                        dd_out, int(qty_out_text), -1
+                    )
+                    if ok:
+                        st.success(msg)
+                    else:
+                        st.error(msg)
 
 
 elif page == "AI Assistant":
