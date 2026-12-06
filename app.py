@@ -79,34 +79,45 @@ p, label, span {
 
 /* Top navigation */
 
-a.brand-link,
-a.brand-link:link,
-a.brand-link:visited,
-a.brand-link:hover,
-a.brand-link:active {
-    text-decoration: none !important;
-    display: block;
-    width: 100%;
-    cursor: pointer;
-}
-
-a.brand-link .top-brand,
-a.brand-link:visited .top-brand {
-    color: #D4AF57 !important;
+.top-brand {
+    color: var(--gold);
     font-size: 25px;
     font-weight: 800;
     letter-spacing: 0.3px;
     padding-top: 5px;
-    line-height: 1.2;
 }
 
-a.brand-link .top-subtitle,
-a.brand-link:visited .top-subtitle {
-    color: #AAA397 !important;
+.top-subtitle {
+    color: var(--muted);
     font-size: 11px;
     letter-spacing: 2px;
     margin-top: -4px;
-    line-height: 1.4;
+}
+
+/* Invisible clickable hit-area over the exact logo text without changing its look */
+.brand-hit-wrap {
+    position: relative;
+}
+
+.brand-hit-wrap .stButton {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    opacity: 0;
+}
+
+.brand-hit-wrap .stButton > button {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border: none !important;
 }
 
 .stButton > button {
@@ -1089,11 +1100,6 @@ def ask_gemini(msg, history=None):
 if "active_page" not in st.session_state:
     st.session_state.active_page = "Home"
 
-if st.query_params.get("goto") == "home":
-    st.session_state.active_page = "Home"
-    st.query_params.clear()
-    st.rerun()
-
 if "show_add_form" not in st.session_state:
     st.session_state.show_add_form = False
 
@@ -1133,10 +1139,16 @@ top_cols = st.columns([2.1, 1.15, 1.05, 1.8, 1.45, 1.05])
 
 with top_cols[0]:
 
+    st.markdown('<div class="brand-hit-wrap">', unsafe_allow_html=True)
     st.markdown(
-"""<a href="?goto=home" target="_self" class="brand-link"><div class="top-brand">✦ SmartStock AI</div><div class="top-subtitle">SMART INVENTORY SYSTEM</div></a>""",
+"""<div class="top-brand">✦ SmartStock AI</div>
+<div class="top-subtitle">SMART INVENTORY SYSTEM</div>""",
         unsafe_allow_html=True,
     )
+    if st.button("Home", key="nav_home_logo"):
+        st.session_state.active_page = "Home"
+        st.rerun()
+    st.markdown('</div>', unsafe_allow_html=True)
 
 for idx, item in enumerate(nav_items, start=1):
 
