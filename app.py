@@ -433,7 +433,7 @@ st.markdown(
 )
 
 if "active_page" not in st.session_state:
-    st.session_state.active_page = "Dashboard"
+    st.session_state.active_page = "Home"
 if "show_add_form" not in st.session_state:
     st.session_state.show_add_form = False
 if "messages" not in st.session_state:
