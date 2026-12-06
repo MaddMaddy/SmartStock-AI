@@ -461,9 +461,8 @@ page = st.session_state.active_page
 
 if page == "Dashboard":
     st.markdown('<div class="brand-banner">SmartStock Dashboard</div>', unsafe_allow_html=True)
-    st.markdown(
         st.markdown(f'<div class="muted-sub">Manage your inventory easily | {datetime.now().strftime("%d %B %Y")}</div>', unsafe_allow_html=True)
-    )
+    
     tp, tu, iv, av, ac, ct = get_kpis()
     c1, c2, c3 = st.columns(3)
     c1.metric("Total Products", tp)
