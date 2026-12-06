@@ -791,7 +791,7 @@ elif page == "AI Assistant":
 
     if prompt_to_run:
         st.session_state.messages.append({"role": "user", "content": prompt_to_run})
-        with st.chat_message("user"):
+        with st.chat_message("user", avatar="user"):
             st.markdown(prompt_to_run)
 
         with st.chat_message("assistant", avatar="✨"):
